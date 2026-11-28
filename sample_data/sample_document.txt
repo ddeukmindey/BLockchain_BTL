@@ -1,0 +1,4 @@
+CSE465 - Chuỗi khối và Công nghệ Sổ cái phân tán
+Đề M: Xây dựng công cụ kiểm tra tính toàn vẹn dữ liệu bằng Merkle Tree.
+Dòng dữ liệu mẫu dùng để chia chunk, tạo Merkle Root và kiểm thử phát hiện giả mạo.
+Nếu bất kỳ ký tự nào trong tệp tin này bị thay đổi, Merkle Root sẽ lập tức thay đổi theo hiệu ứng tuyết lở.

@@ -1,0 +1,7 @@
+[
+  {"tx_id": "TX001", "from": "Alice", "to": "Bob", "amount": 12.5},
+  {"tx_id": "TX002", "from": "Bob", "to": "Charlie", "amount": 4.0},
+  {"tx_id": "TX003", "from": "Charlie", "to": "Dave", "amount": 7.25},
+  {"tx_id": "TX004", "from": "Dave", "to": "Eve", "amount": 1.8},
+  {"tx_id": "TX005", "from": "Eve", "to": "Alice", "amount": 3.6}
+]
