@@ -325,7 +325,7 @@ textarea {
 .flow-detail {
   font-size: 0.78rem;
   color: #0f172a;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 .flow-arrow {
@@ -353,4 +353,54 @@ textarea {
 
 .break-all {
   word-break: break-all;
+}
+
+.receipt-builder {
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  padding: 14px;
+  background: #eff6ff;
+}
+
+.receipt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.field-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1e3a8a;
+}
+
+.field-col input {
+  padding: 7px 10px;
+  border: 1px solid #93c5fd;
+  border-radius: 6px;
+  background: #ffffff;
+  font-size: 0.9rem;
+}
+
+.nonce-row {
+  display: flex;
+  gap: 6px;
+}
+
+.nonce-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.role-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 0.78rem;
+  font-weight: 600;
 }
