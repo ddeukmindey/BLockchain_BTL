@@ -1,0 +1,28 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Setup Environment (BE + FE)",
+      "type": "shell",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/setup.ps1",
+      "problemMatcher": []
+    },
+    {
+      "label": "Start Dev Servers (BE + FE)",
+      "type": "shell",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/dev.ps1",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Check All (pytest + tsc + build)",
+      "type": "shell",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/check.ps1",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}

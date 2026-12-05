@@ -1,0 +1,8 @@
+{
+  "tx_id": "TX-2026-0001",
+  "sender": "Alice",
+  "recipient": "Bob",
+  "amount": 25.5,
+  "asset": "ETH",
+  "nonce": 1
+}
