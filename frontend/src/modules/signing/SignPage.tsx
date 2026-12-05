@@ -10,14 +10,36 @@ import { CryptoFlowDiagram } from "../../components/CryptoFlowDiagram";
 import { PayloadInput, type PayloadMode } from "../../components/PayloadInput";
 import type { AlgorithmType, KeyPairInfo, SignaturePackage } from "../../types/signature";
 
-const STORAGE_KEY = "cse465_latest_keypair";
+const STORAGE_KEYPAIR = "cse465_latest_keypair";
+const STORAGE_SIGNATURE = "cse465_latest_signature";
 
-/** Digital signing page supporting text and file payloads (Module 1 - Người 1). */
+function randomNonce(): string {
+  const bytes = new Uint8Array(4);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function formatReceipt(orderId: string, itemName: string, codAmount: string, nonce: string): string {
+  return [
+    `MA DON HANG: ${orderId}`,
+    `SAN PHAM: ${itemName}`,
+    `TIEN THU HO (COD): ${codAmount}`,
+    `NONCE (1 LAN): ${nonce}`,
+    `XAC NHAN: Da kiem tra va nhan hang tan tay.`,
+  ].join("\n");
+}
+
+/** Delivery receipt signing page implementing 1-order-1-signature (Module 1 - Người 1). */
 export function SignPage() {
   const [algorithm, setAlgorithm] = useState<AlgorithmType>("ecdsa");
+  const [orderId, setOrderId] = useState<string>("DH-2026-001");
+  const [itemName, setItemName] = useState<string>("Giay the thao XYZ (Size 42)");
+  const [codAmount, setCodAmount] = useState<string>("350.000 VND");
+  const [nonce, setNonce] = useState<string>(() => randomNonce());
+
   const [mode, setMode] = useState<PayloadMode>("text");
-  const [textValue, setTextValue] = useState<string>(
-    "Hop dong chuyen giao tai san so - CSE465 De K"
+  const [textValue, setTextValue] = useState<string>(() =>
+    formatReceipt("DH-2026-001", "Giay the thao XYZ (Size 42)", "350.000 VND", nonce)
   );
   const [fileValue, setFileValue] = useState<File | null>(null);
   const [privateKeyPem, setPrivateKeyPem] = useState<string>("");
@@ -25,9 +47,19 @@ export function SignPage() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
+  const syncReceiptText = (
+    nextOrderId: string,
+    nextItem: string,
+    nextCod: string,
+    nextNonce: string
+  ) => {
+    setMode("text");
+    setTextValue(formatReceipt(nextOrderId, nextItem, nextCod, nextNonce));
+  };
+
   const handleLoadSessionKey = () => {
     setError(null);
-    const saved = sessionStorage.getItem(STORAGE_KEY);
+    const saved = sessionStorage.getItem(STORAGE_KEYPAIR);
     if (!saved) {
       setError("Chưa có cặp khóa nào trong phiên. Hãy tạo ở Tab 1 hoặc bấm Sinh khóa nhanh.");
       return;
@@ -45,7 +77,7 @@ export function SignPage() {
     setError(null);
     try {
       const generated = await generateKeys(algorithm);
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(generated));
+      sessionStorage.setItem(STORAGE_KEYPAIR, JSON.stringify(generated));
       setPrivateKeyPem(generated.private_key_pem);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Không thể sinh khóa nhanh.");
@@ -67,15 +99,15 @@ export function SignPage() {
   const handleSign = async () => {
     setError(null);
     if (!privateKeyPem.trim()) {
-      setError("Vui lòng nhập hoặc nạp Private Key (PEM) trước khi ký.");
+      setError("Vui lòng nhập hoặc nạp Private Key của Khách hàng trước khi ký.");
       return;
     }
     if (mode === "text" && !textValue.trim()) {
-      setError("Vui lòng nhập nội dung văn bản cần ký.");
+      setError("Vui lòng nhập nội dung biên nhận cần ký.");
       return;
     }
     if (mode === "file" && !fileValue) {
-      setError("Vui lòng chọn tệp tin cần ký.");
+      setError("Vui lòng chọn tệp biên nhận cần ký.");
       return;
     }
 
@@ -86,9 +118,16 @@ export function SignPage() {
           ? await signMessage(textValue, privateKeyPem, algorithm)
           : await signFile(fileValue as File, privateKeyPem, algorithm);
       setPkg(signed);
+      sessionStorage.setItem(
+        STORAGE_SIGNATURE,
+        JSON.stringify({
+          message: mode === "text" ? textValue : "",
+          package: signed,
+        })
+      );
     } catch (err) {
       setPkg(null);
-      setError(err instanceof Error ? err.message : "Ký số thất bại.");
+      setError(err instanceof Error ? err.message : "Ký xác nhận đơn hàng thất bại.");
     } finally {
       setLoading(false);
     }
@@ -98,10 +137,11 @@ export function SignPage() {
     <section className="card stack">
       <div className="section-head">
         <div>
-          <h2>2. Ký số dữ liệu (Digital Signing)</h2>
+          <span className="role-badge">Vai trò: Khách hàng (Chỉ ký khi nhận hàng tận tay)</span>
+          <h2>2. Ký xác nhận Biên nhận Giao hàng COD</h2>
           <p className="muted">
-            Băm dữ liệu bằng SHA-256, ký bằng Private Key và đóng gói thành tệp{" "}
-            <code>.sig.json</code>.
+            Mỗi mã đơn hàng + Nonce tạo ra 1 chữ ký duy nhất. Shipper không thể dùng lại chữ ký này
+            cho đơn sau hoặc sửa số tiền COD.
           </p>
         </div>
       </div>
@@ -120,11 +160,87 @@ export function SignPage() {
 
         <div className="btn-group">
           <button type="button" className="btn btn-sm" onClick={handleLoadSessionKey}>
-            Nạp khóa từ Tab 1
+            Nạp khóa Khách từ Tab 1
           </button>
           <button type="button" className="btn btn-sm" onClick={handleQuickGenKey}>
             Sinh nhanh khóa {algorithm.toUpperCase()}
           </button>
+        </div>
+      </div>
+
+      <div className="receipt-builder stack-sm">
+        <div className="panel-head">
+          <strong>Tạo nhanh Biên nhận Đơn hàng COD (1 Mã đơn – 1 Nonce)</strong>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => syncReceiptText(orderId, itemName, codAmount, nonce)}
+          >
+            Cập nhật biên nhận
+          </button>
+        </div>
+
+        <div className="receipt-grid">
+          <label className="field-col">
+            <span>Mã đơn hàng</span>
+            <input
+              type="text"
+              value={orderId}
+              onChange={(e) => {
+                setOrderId(e.target.value);
+                syncReceiptText(e.target.value, itemName, codAmount, nonce);
+              }}
+            />
+          </label>
+
+          <label className="field-col">
+            <span>Tên hàng hóa</span>
+            <input
+              type="text"
+              value={itemName}
+              onChange={(e) => {
+                setItemName(e.target.value);
+                syncReceiptText(orderId, e.target.value, codAmount, nonce);
+              }}
+            />
+          </label>
+
+          <label className="field-col">
+            <span>Tiền thu hộ (COD)</span>
+            <input
+              type="text"
+              value={codAmount}
+              onChange={(e) => {
+                setCodAmount(e.target.value);
+                syncReceiptText(orderId, itemName, e.target.value, nonce);
+              }}
+            />
+          </label>
+
+          <label className="field-col">
+            <span>Nonce (dùng 1 lần)</span>
+            <div className="nonce-row">
+              <input
+                type="text"
+                value={nonce}
+                onChange={(e) => {
+                  setNonce(e.target.value);
+                  syncReceiptText(orderId, itemName, codAmount, e.target.value);
+                }}
+              />
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => {
+                  const next = randomNonce();
+                  setNonce(next);
+                  syncReceiptText(orderId, itemName, codAmount, next);
+                }}
+              >
+                Mới
+              </button>
+            </div>
+          </label>
         </div>
       </div>
 
@@ -135,12 +251,12 @@ export function SignPage() {
         onTextChange={setTextValue}
         fileValue={fileValue}
         onFileChange={setFileValue}
-        label="Dữ liệu cần ký"
+        label="Nội dung biên nhận giao hàng sẽ ký"
       />
 
       <div className="stack-sm">
         <div className="panel-head">
-          <label className="field-label">Private Key (PEM)</label>
+          <label className="field-label">Private Key của Khách hàng (PEM)</label>
           <label className="btn btn-sm file-btn">
             Nạp từ file .pem
             <input type="file" accept=".pem,.txt" hidden onChange={handlePemUpload} />
@@ -161,7 +277,7 @@ export function SignPage() {
           onClick={handleSign}
           disabled={loading}
         >
-          {loading ? "Đang tạo chữ ký..." : "Tạo chữ ký số"}
+          {loading ? "Đang tạo chữ ký..." : "Ký xác nhận đã nhận hàng"}
         </button>
       </div>
 
@@ -178,15 +294,12 @@ export function SignPage() {
       {pkg && (
         <div className="panel stack-sm">
           <div className="panel-head">
-            <strong>Gói chữ ký số đã tạo (Signature Package)</strong>
+            <strong>Chứng từ chữ ký đơn hàng (.sig.json)</strong>
             <button
               type="button"
               className="btn btn-primary btn-sm"
               onClick={() =>
-                downloadJsonFile(
-                  `signature_${pkg.algorithm}_${pkg.fingerprint}.sig.json`,
-                  pkg
-                )
+                downloadJsonFile(`receipt_${orderId}_${pkg.fingerprint}.sig.json`, pkg)
               }
             >
               Tải .sig.json
@@ -194,11 +307,11 @@ export function SignPage() {
           </div>
           <div className="kv-list">
             <div>
-              <span>SHA-256 Digest:</span>
+              <span>SHA-256 Digest (vân tay đơn hàng):</span>
               <code>{pkg.message_hash}</code>
             </div>
             <div>
-              <span>Key Fingerprint:</span>
+              <span>Mã định danh Khách (Fingerprint):</span>
               <code>{pkg.fingerprint}</code>
             </div>
             <div>

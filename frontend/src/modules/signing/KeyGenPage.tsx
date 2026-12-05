@@ -4,7 +4,7 @@ import type { AlgorithmType, KeyPairInfo } from "../../types/signature";
 
 const STORAGE_KEY = "cse465_latest_keypair";
 
-/** Key generation page for ECDSA secp256k1 and RSA-2048 (Module 1 - Người 1). */
+/** Customer keypair identity management page (Module 1 - Người 1). */
 export function KeyGenPage() {
   const [algorithm, setAlgorithm] = useState<AlgorithmType>("ecdsa");
   const [keypair, setKeypair] = useState<KeyPairInfo | null>(() => {
@@ -29,7 +29,9 @@ export function KeyGenPage() {
       const result = await generateKeys(algorithm);
       setKeypair(result);
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(result));
-      setNotice(`Đã sinh cặp khóa ${result.algorithm.toUpperCase()} (${result.key_bits} bit).`);
+      setNotice(
+        `Đã tạo danh tính khóa ${result.algorithm.toUpperCase()} (${result.key_bits} bit) cho Khách hàng.`
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Không thể sinh cặp khóa.");
     } finally {
@@ -50,9 +52,11 @@ export function KeyGenPage() {
     <section className="card stack">
       <div className="section-head">
         <div>
-          <h2>1. Tạo cặp khóa (Key Management)</h2>
+          <span className="role-badge">Vai trò: Khách hàng (Người nhận hàng)</span>
+          <h2>1. Tạo danh tính &amp; Cặp khóa Khách hàng</h2>
           <p className="muted">
-            Sinh cặp khóa bất đối xứng chuẩn PKCS#8 / SPKI PEM kèm Key Fingerprint.
+            Public Key dùng để đăng ký với Shop/Sàn đối soát đơn hàng. Private Key chỉ giữ kín trên
+            thiết bị của bạn — tuyệt đối không đưa cho Shipper.
           </p>
         </div>
       </div>
@@ -75,7 +79,7 @@ export function KeyGenPage() {
           onClick={handleGenerate}
           disabled={loading}
         >
-          {loading ? "Đang sinh khóa..." : "Sinh cặp khóa mới"}
+          {loading ? "Đang sinh khóa..." : "Sinh cặp khóa Khách hàng"}
         </button>
       </div>
 
@@ -92,14 +96,14 @@ export function KeyGenPage() {
               Độ dài khóa: <strong>{keypair.key_bits} bit</strong>
             </span>
             <span>
-              Fingerprint: <code>{keypair.fingerprint}</code>
+              Mã định danh khách hàng (Fingerprint): <code>{keypair.fingerprint}</code>
             </span>
           </div>
 
           <div className="grid-2">
             <div className="panel">
               <div className="panel-head">
-                <strong>Public Key (PEM)</strong>
+                <strong>Public Key – Gửi Shop/Hệ thống (PEM)</strong>
                 <div className="btn-group">
                   <button
                     type="button"
@@ -113,7 +117,7 @@ export function KeyGenPage() {
                     className="btn btn-sm"
                     onClick={() =>
                       downloadTextFile(
-                        `public_${keypair.algorithm}_${keypair.fingerprint}.pem`,
+                        `customer_public_${keypair.algorithm}_${keypair.fingerprint}.pem`,
                         keypair.public_key_pem
                       )
                     }
@@ -127,7 +131,7 @@ export function KeyGenPage() {
 
             <div className="panel">
               <div className="panel-head">
-                <strong>Private Key (PEM)</strong>
+                <strong>Private Key – Giữ kín trên máy Khách (PEM)</strong>
                 <div className="btn-group">
                   <button
                     type="button"
@@ -148,7 +152,7 @@ export function KeyGenPage() {
                     className="btn btn-sm"
                     onClick={() =>
                       downloadTextFile(
-                        `private_${keypair.algorithm}_${keypair.fingerprint}.pem`,
+                        `customer_private_${keypair.algorithm}_${keypair.fingerprint}.pem`,
                         keypair.private_key_pem
                       )
                     }
@@ -161,8 +165,8 @@ export function KeyGenPage() {
                 <textarea rows={9} readOnly value={keypair.private_key_pem} />
               ) : (
                 <div className="masked-box">
-                  Private Key đang được ẩn để tránh lộ khóa bí mật. Bấm <strong>Hiện</strong> để
-                  xem hoặc dùng nút <strong>Copy / Tải .pem</strong>.
+                  Private Key đang được ẩn để bảo mật. Không ai (kể cả Shipper) có thể giả mạo chữ
+                  ký của bạn nếu không có khóa này.
                 </div>
               )}
             </div>
