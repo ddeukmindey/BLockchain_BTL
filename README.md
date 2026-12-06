@@ -19,4 +19,10 @@
 
 # 3. Chạy toàn bộ kiểm thử (pytest + tsc + vite build)
 .\scripts\check.ps1
+
+# 4. Chạy demo end-to-end ECDSA và RSA, in báo cáo JSON
+.\backend\.venv\Scripts\python.exe .\scripts\demo_cli.py
+
+# Tùy chọn: chỉ chạy một thuật toán hoặc lưu báo cáo ra file
+.\backend\.venv\Scripts\python.exe .\scripts\demo_cli.py --algorithm ecdsa --output .\demo-report.json
 ```
