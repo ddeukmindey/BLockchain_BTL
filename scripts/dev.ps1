@@ -5,6 +5,14 @@ $BackendDir = Join-Path $RootDir "backend"
 $FrontendDir = Join-Path $RootDir "frontend"
 $VenvPython = Join-Path $BackendDir ".venv\Scripts\python.exe"
 $NodeModules = Join-Path $FrontendDir "node_modules"
+$NpmCmd = Join-Path ${env:ProgramFiles} "nodejs\npm.cmd"
+$NodeDir = Join-Path ${env:ProgramFiles} "nodejs"
+if (Test-Path $NodeDir) {
+    $env:Path = "$NodeDir;$env:Path"
+}
+if (-not (Test-Path $NpmCmd)) {
+    $NpmCmd = (Get-Command "npm.cmd" -ErrorAction Stop).Source
+}
 
 if (-not (Test-Path $VenvPython) -or -not (Test-Path $NodeModules)) {
     Write-Host "[INFO] Environment incomplete. Running scripts/setup.ps1 first..." -ForegroundColor Yellow
@@ -19,7 +27,7 @@ $beProc = Start-Process -FilePath $VenvPython `
     -WorkingDirectory $BackendDir `
     -NoNewWindow -PassThru
 
-$feProc = Start-Process -FilePath "npm.cmd" `
+$feProc = Start-Process -FilePath $NpmCmd `
     -ArgumentList "run", "dev" `
     -WorkingDirectory $FrontendDir `
     -NoNewWindow -PassThru

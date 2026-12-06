@@ -1,4 +1,4 @@
-"""FastAPI application entry point for CSE465 Đề K Digital Signature Tool."""
+ """FastAPI application entry point for CSE465 Đề K Digital Signature Tool."""
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
