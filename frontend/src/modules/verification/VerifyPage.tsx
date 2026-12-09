@@ -14,7 +14,7 @@ function isSignaturePackage(value: unknown): value is SignaturePackage {
   if (!value || typeof value !== "object") return false;
   const candidate = value as Record<string, unknown>;
   return (
-    (candidate.algorithm === "ecdsa" || candidate.algorithm === "rsa") &&
+    candidate.algorithm === "ecdsa" &&
     typeof candidate.message_hash === "string" &&
     typeof candidate.signature_hex === "string" &&
     typeof candidate.public_key_pem === "string" &&
@@ -151,13 +151,11 @@ export function VerifyPage() {
       <div className="row-controls">
         <label className="field-inline">
           <span>Thuật toán:</span>
-          <select
-            value={algorithm}
-            onChange={(event) => setAlgorithm(event.target.value as AlgorithmType)}
-          >
-            <option value="ecdsa">ECDSA (secp256k1)</option>
-            <option value="rsa">RSA-2048 (PSS)</option>
-          </select>
+          <input
+            type="text"
+            readOnly
+            value="ECDSA (secp256k1)"
+          />
         </label>
         <label className="btn btn-sm file-btn">
           Nạp gói chữ ký .sig.json

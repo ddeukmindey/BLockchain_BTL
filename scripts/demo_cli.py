@@ -75,15 +75,9 @@ def run_demo(payload: bytes, algorithms: tuple[AlgorithmType, ...]) -> dict[str,
 
 
 def main() -> None:
-    """Run the demo and print or save a JSON report."""
+    """Run the ECDSA (secp256k1) demo and print or save a JSON report."""
     parser = argparse.ArgumentParser(
-        description="Run key generation, signing, verification, and attack simulations."
-    )
-    parser.add_argument(
-        "--algorithm",
-        choices=("both", "ecdsa", "rsa"),
-        default="both",
-        help="Algorithm to demo (default: both).",
+        description="Run ECDSA key generation, signing, verification, and attack simulations."
     )
     parser.add_argument(
         "--output",
@@ -93,11 +87,7 @@ def main() -> None:
     args = parser.parse_args()
 
     payload = SAMPLE_RECEIPT.read_bytes()
-    algorithms: tuple[AlgorithmType, ...] = (
-        ("ecdsa", "rsa")
-        if args.algorithm == "both"
-        else (args.algorithm,)
-    )
+    algorithms: tuple[AlgorithmType, ...] = ("ecdsa",)
     report = run_demo(payload, algorithms)
     report_json = json.dumps(report, indent=2, ensure_ascii=False)
 

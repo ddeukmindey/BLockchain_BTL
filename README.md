@@ -1,6 +1,6 @@
 # Công cụ Tạo & Xác minh Chữ ký số (CSE465 – Đề K)
 
-Ứng dụng Client–Server minh họa quy trình tạo khóa, ký số và xác minh chữ ký theo 2 thuật toán **ECDSA (`secp256k1`)** và **RSA-2048 (`PSS + SHA-256`)**, kèm bộ giả lập 3 kịch bản tấn công.
+Ứng dụng Client–Server minh họa quy trình tạo khóa, ký số và xác minh chữ ký theo thuật toán **ECDSA (`secp256k1`)**, kèm bộ giả lập 3 kịch bản tấn công.
 
 - **Back-end:** Python (FastAPI, `cryptography`, `pytest`)
 - **Front-end:** TypeScript (React + Vite)
@@ -20,9 +20,9 @@
 # 3. Chạy toàn bộ kiểm thử (pytest + tsc + vite build)
 .\scripts\check.ps1
 
-# 4. Chạy demo end-to-end ECDSA và RSA, in báo cáo JSON
+# 4. Chạy demo end-to-end ECDSA, in báo cáo JSON
 .\backend\.venv\Scripts\python.exe .\scripts\demo_cli.py
 
-# Tùy chọn: chỉ chạy một thuật toán hoặc lưu báo cáo ra file
-.\backend\.venv\Scripts\python.exe .\scripts\demo_cli.py --algorithm ecdsa --output .\demo-report.json
+# Tùy chọn: lưu báo cáo ra file
+.\backend\.venv\Scripts\python.exe .\scripts\demo_cli.py --output .\demo-report.json
 ```

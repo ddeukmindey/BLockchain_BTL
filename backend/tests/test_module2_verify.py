@@ -14,7 +14,7 @@ from core.verifier import verify_bytes
 from main import app
 
 
-@pytest.mark.parametrize("algorithm", ["ecdsa", "rsa"])
+@pytest.mark.parametrize("algorithm", ["ecdsa"])
 def test_verify_bytes_valid_and_invalid(algorithm: str) -> None:
     spec = get_algorithm_spec(algorithm)  # type: ignore[arg-type]
     private_key = spec.generate_key()
@@ -61,7 +61,7 @@ def test_verify_bytes_valid_and_invalid(algorithm: str) -> None:
     assert malformed.failure_stage == "malformed_input"
 
 
-@pytest.mark.parametrize("algorithm", ["ecdsa", "rsa"])
+@pytest.mark.parametrize("algorithm", ["ecdsa"])
 def test_verify_message_api(algorithm: str) -> None:
     spec = get_algorithm_spec(algorithm)  # type: ignore[arg-type]
     private_key = spec.generate_key()
@@ -83,7 +83,7 @@ def test_verify_message_api(algorithm: str) -> None:
     assert response.json()["is_valid"] is True
 
 
-@pytest.mark.parametrize("algorithm", ["ecdsa", "rsa"])
+@pytest.mark.parametrize("algorithm", ["ecdsa"])
 def test_verify_file_api(algorithm: str) -> None:
     spec = get_algorithm_spec(algorithm)  # type: ignore[arg-type]
     private_key = spec.generate_key()
@@ -106,7 +106,7 @@ def test_verify_file_api(algorithm: str) -> None:
     assert response.json()["failure_stage"] == "none"
 
 
-@pytest.mark.parametrize("algorithm", ["ecdsa", "rsa"])
+@pytest.mark.parametrize("algorithm", ["ecdsa"])
 def test_simulate_attack_api(algorithm: str) -> None:
     spec = get_algorithm_spec(algorithm)  # type: ignore[arg-type]
     private_key = spec.generate_key()
@@ -139,7 +139,7 @@ def test_simulate_attack_api(algorithm: str) -> None:
         assert body["attacked_valid"] is False
 
 
-@pytest.mark.parametrize("algorithm", ["ecdsa", "rsa"])
+@pytest.mark.parametrize("algorithm", ["ecdsa"])
 @pytest.mark.parametrize(
     "attack_type",
     ["tamper_message", "forge_signature", "wrong_public_key"],
@@ -171,13 +171,3 @@ def test_simulate_three_attacks(algorithm: str, attack_type: str) -> None:
     assert result.attacked_valid is False
     assert result.mutated_preview
     assert result.verify_result.failure_stage != "none"
-
-
-@pytest.mark.skip(reason="TODO (Giai đoạn 3 - Người 2): Triển khai test xác minh chữ ký hợp lệ & sai lệch")
-def test_verify_valid_and_invalid_signatures() -> None:
-    """Verify /api/verify/message and /api/verify/file classify failure stages accurately."""
-
-
-@pytest.mark.skip(reason="TODO (Giai đoạn 3 - Người 2): Triển khai test 3 kịch bản giả lập tấn công")
-def test_simulate_all_three_attacks() -> None:
-    """Verify tamper_message, forge_signature, and wrong_public_key all fail verification."""

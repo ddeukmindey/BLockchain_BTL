@@ -13,12 +13,14 @@ import type { AlgorithmType, KeyPairInfo, SignaturePackage } from "../../types/s
 const STORAGE_KEYPAIR = "cse465_latest_keypair";
 const STORAGE_SIGNATURE = "cse465_latest_signature";
 
+/** Sinh chuỗi Nonce ngẫu nhiên 4 bytes (8 ký tự hex) dùng 1 lần cho mỗi đơn hàng. */
 function randomNonce(): string {
   const bytes = new Uint8Array(4);
   crypto.getRandomValues(bytes);
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** Định dạng thông tin đơn hàng COD thành chuỗi biên nhận chuẩn trước khi ký. */
 function formatReceipt(orderId: string, itemName: string, codAmount: string, nonce: string): string {
   return [
     `MA DON HANG: ${orderId}`,
@@ -29,7 +31,7 @@ function formatReceipt(orderId: string, itemName: string, codAmount: string, non
   ].join("\n");
 }
 
-/** Delivery receipt signing page implementing 1-order-1-signature (Module 1 - Người 1). */
+/** Trang ký xác nhận biên nhận giao hàng theo cơ chế 1 đơn - 1 chữ ký (Module 1 - Người 1). */
 export function SignPage() {
   const [algorithm, setAlgorithm] = useState<AlgorithmType>("ecdsa");
   const [orderId, setOrderId] = useState<string>("DH-2026-001");
@@ -47,6 +49,7 @@ export function SignPage() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
+  /** Đồng bộ các ô nhập nhanh đơn COD vào vùng nội dung biên nhận sẽ ký. */
   const syncReceiptText = (
     nextOrderId: string,
     nextItem: string,
@@ -57,6 +60,7 @@ export function SignPage() {
     setTextValue(formatReceipt(nextOrderId, nextItem, nextCod, nextNonce));
   };
 
+  /** Nạp Private Key và thuật toán vừa sinh từ Tab 1 thông qua sessionStorage. */
   const handleLoadSessionKey = () => {
     setError(null);
     const saved = sessionStorage.getItem(STORAGE_KEYPAIR);
@@ -73,6 +77,7 @@ export function SignPage() {
     }
   };
 
+  /** Gọi API sinh nhanh cặp khóa mới ngay tại Tab 2 để thử nghiệm nhanh. */
   const handleQuickGenKey = async () => {
     setError(null);
     try {
@@ -84,6 +89,7 @@ export function SignPage() {
     }
   };
 
+  /** Đọc nội dung Private Key từ tệp .pem người dùng chọn trên máy. */
   const handlePemUpload = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -96,6 +102,7 @@ export function SignPage() {
     }
   };
 
+  /** Kiểm tra đầu vào và gọi API ký văn bản hoặc ký tệp tin, sau đó lưu gói .sig.json vào phiên. */
   const handleSign = async () => {
     setError(null);
     if (!privateKeyPem.trim()) {
@@ -149,13 +156,11 @@ export function SignPage() {
       <div className="row-controls">
         <label className="field-inline">
           <span>Thuật toán:</span>
-          <select
-            value={algorithm}
-            onChange={(e) => setAlgorithm(e.target.value as AlgorithmType)}
-          >
-            <option value="ecdsa">ECDSA (secp256k1)</option>
-            <option value="rsa">RSA-2048 (PSS)</option>
-          </select>
+          <input
+            type="text"
+            readOnly
+            value="ECDSA (secp256k1)"
+          />
         </label>
 
         <div className="btn-group">

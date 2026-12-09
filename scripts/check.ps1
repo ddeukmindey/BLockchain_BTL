@@ -26,15 +26,6 @@ try {
     if ($LASTEXITCODE -ne 0) {
         throw "Backend pytest failed with exit code $LASTEXITCODE."
     }
-
-    $benchFile = Join-Path $BackendDir "benchmark.py"
-    if (Test-Path $benchFile) {
-        Write-Host "`n=== [1b] Checking benchmark script syntax ===" -ForegroundColor Cyan
-        & $VenvPython -m py_compile $benchFile
-        if ($LASTEXITCODE -ne 0) {
-            throw "benchmark.py syntax check failed."
-        }
-    }
 } finally {
     Pop-Location
 }

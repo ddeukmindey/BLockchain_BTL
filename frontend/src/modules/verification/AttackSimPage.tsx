@@ -30,7 +30,7 @@ function isSignaturePackage(value: unknown): value is SignaturePackage {
   if (!value || typeof value !== "object") return false;
   const candidate = value as Record<string, unknown>;
   return (
-    (candidate.algorithm === "ecdsa" || candidate.algorithm === "rsa") &&
+    candidate.algorithm === "ecdsa" &&
     typeof candidate.message_hash === "string" &&
     typeof candidate.signature_hex === "string" &&
     typeof candidate.signature_b64 === "string" &&

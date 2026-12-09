@@ -15,10 +15,10 @@ client = TestClient(app)
 
 @pytest.mark.parametrize(
     ("algorithm", "expected_bits"),
-    [("ecdsa", 256), ("rsa", 2048)],
+    [("ecdsa", 256)],
 )
-def test_generate_keypair_ecdsa_and_rsa(algorithm: str, expected_bits: int) -> None:
-    """Verify key generation returns valid PEM keys, bit length, and 16-char fingerprint."""
+def test_generate_keypair_ecdsa(algorithm: str, expected_bits: int) -> None:
+    """Verify ECDSA key generation returns valid PEM keys, bit length, and 16-char fingerprint."""
     kp = generate_keypair(algorithm)  # type: ignore[arg-type]
     assert kp.algorithm == algorithm
     assert kp.key_bits == expected_bits
@@ -34,7 +34,7 @@ def test_generate_keypair_ecdsa_and_rsa(algorithm: str, expected_bits: int) -> N
     assert len(body["fingerprint"]) == 16
 
 
-@pytest.mark.parametrize("algorithm", ["ecdsa", "rsa"])
+@pytest.mark.parametrize("algorithm", ["ecdsa"])
 def test_sign_bytes_and_api_routes(algorithm: str) -> None:
     """Verify sign_bytes, /api/sign/message, and /api/sign/file produce verifiable signatures."""
     kp = generate_keypair(algorithm)  # type: ignore[arg-type]
@@ -76,9 +76,8 @@ def test_sign_bytes_and_api_routes(algorithm: str) -> None:
 
 
 def test_sign_validation_errors() -> None:
-    """Verify invalid private keys, empty payloads, and mismatched algorithms fail cleanly."""
+    """Verify invalid private keys, empty payloads, and unsupported algorithms fail cleanly."""
     ecdsa_kp = generate_keypair("ecdsa")
-    rsa_kp = generate_keypair("rsa")
 
     with pytest.raises(ValueError):
         sign_bytes(b"", ecdsa_kp.private_key_pem, "ecdsa")
@@ -86,16 +85,16 @@ def test_sign_validation_errors() -> None:
     with pytest.raises(ValueError):
         sign_bytes(b"hello", "not-a-valid-pem", "ecdsa")
 
-    # Using RSA key with ECDSA algorithm must return HTTP 400
+    # Unsupported algorithm must be rejected by Pydantic validation (HTTP 422)
     bad_resp = client.post(
         "/api/sign/message",
         json={
             "message": "hello",
-            "private_key_pem": rsa_kp.private_key_pem,
-            "algorithm": "ecdsa",
+            "private_key_pem": ecdsa_kp.private_key_pem,
+            "algorithm": "rsa",
         },
     )
-    assert bad_resp.status_code == 400
+    assert bad_resp.status_code == 422
 
     empty_file_resp = client.post(
         "/api/sign/file",

@@ -4,9 +4,9 @@ import type { AlgorithmType, KeyPairInfo } from "../../types/signature";
 
 const STORAGE_KEY = "cse465_latest_keypair";
 
-/** Customer keypair identity management page (Module 1 - Người 1). */
+/** Trang tạo danh tính & cặp khóa cho Khách hàng (Module 1 - Người 1). */
 export function KeyGenPage() {
-  const [algorithm, setAlgorithm] = useState<AlgorithmType>("ecdsa");
+  const algorithm: AlgorithmType = "ecdsa";
   const [keypair, setKeypair] = useState<KeyPairInfo | null>(() => {
     const saved = sessionStorage.getItem(STORAGE_KEY);
     if (!saved) return null;
@@ -21,6 +21,7 @@ export function KeyGenPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
+  /** Gọi API BE sinh cặp khóa mới và lưu tạm vào sessionStorage để Tab 2 nạp nhanh. */
   const handleGenerate = async () => {
     setLoading(true);
     setError(null);
@@ -39,6 +40,7 @@ export function KeyGenPage() {
     }
   };
 
+  /** Sao chép nội dung khóa PEM vào clipboard của trình duyệt. */
   const handleCopy = async (label: string, content: string) => {
     try {
       await navigator.clipboard.writeText(content);
@@ -64,13 +66,11 @@ export function KeyGenPage() {
       <div className="row-controls">
         <label className="field-inline">
           <span>Thuật toán:</span>
-          <select
-            value={algorithm}
-            onChange={(e) => setAlgorithm(e.target.value as AlgorithmType)}
-          >
-            <option value="ecdsa">ECDSA (secp256k1 – 256 bit)</option>
-            <option value="rsa">RSA-2048 (PSS + SHA-256)</option>
-          </select>
+          <input
+            type="text"
+            readOnly
+            value="ECDSA (secp256k1 – 256 bit)"
+          />
         </label>
 
         <button

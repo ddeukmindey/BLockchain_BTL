@@ -16,23 +16,25 @@ interface FlowStepItem {
   state: "neutral" | "ok" | "error";
 }
 
+/** Rút gọn chuỗi hex dài để hiển thị gọn trên sơ đồ (giữ nguyên chuỗi gốc ở tooltip). */
 function shortenHex(value?: string, head = 12, tail = 10): string {
   if (!value) return "Chưa có dữ liệu";
   if (value.length <= head + tail + 3) return value;
   return `${value.slice(0, head)}...${value.slice(-tail)}`;
 }
 
-/** Visual 4-step pipeline diagram for delivery receipt signing and verification. */
+/** Sơ đồ trực quan 4 bước cho luồng ký nhận và đối soát biên nhận giao hàng. */
 export function CryptoFlowDiagram({
   mode,
-  algorithm,
+  algorithm: _algorithm,
   digestHex,
   signaturePreview,
   status = "idle",
   failureStage = "none",
 }: CryptoFlowDiagramProps) {
-  const algoLabel = algorithm === "ecdsa" ? "ECDSA (secp256k1)" : "RSA-2048 (PSS)";
+  const algoLabel = "ECDSA (secp256k1)";
 
+  // Xác định màu trạng thái của bước băm SHA-256
   const digestState: FlowStepItem["state"] =
     status === "idle"
       ? "neutral"
@@ -40,6 +42,7 @@ export function CryptoFlowDiagram({
         ? "error"
         : "ok";
 
+  // Xác định màu trạng thái của bước xử lý khóa (Private Key khi ký / Public Key khi đối soát)
   const keyState: FlowStepItem["state"] =
     status === "idle"
       ? "neutral"
@@ -49,6 +52,7 @@ export function CryptoFlowDiagram({
           ? "neutral"
           : "ok";
 
+  // Xác định màu trạng thái của bước kết quả cuối cùng
   const finalState: FlowStepItem["state"] =
     status === "idle"
       ? "neutral"
