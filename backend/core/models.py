@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-AlgorithmType = Literal["ecdsa", "rsa"]
+AlgorithmType = Literal["ecdsa"]
 FailureStage = Literal[
     "none",
     "hash_mismatch",
