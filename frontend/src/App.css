@@ -172,11 +172,15 @@ textarea {
   font-weight: 500;
 }
 
-.field-inline select {
+.field-inline select,
+.field-inline input {
   padding: 7px 10px;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
-  background: #fff;
+  background: #f8fafc;
+  color: #0f172a;
+  font-weight: 500;
+  min-width: 220px;
 }
 
 .btn {

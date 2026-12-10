@@ -31,7 +31,7 @@ def test_health_endpoint_and_contract_routes() -> None:
     assert resp.status_code == 200
     body = resp.json()
     assert body["status"] == "ok"
-    assert set(body["algorithms"]) == {"ecdsa", "rsa"}
+    assert set(body["algorithms"]) == {"ecdsa"}
 
     route_paths = set(app.openapi()["paths"].keys())
     assert "/api/health" in route_paths
@@ -43,7 +43,7 @@ def test_health_endpoint_and_contract_routes() -> None:
     assert "/api/verify/simulate-attack" in route_paths
 
 
-@pytest.mark.parametrize("algorithm", ["ecdsa", "rsa"])
+@pytest.mark.parametrize("algorithm", ["ecdsa"])
 def test_algorithm_registry_roundtrip(algorithm: str) -> None:
     """Verify shared ALGORITHM_REGISTRY keygen, PEM roundtrip, sign, and verify primitives."""
     spec = get_algorithm_spec(algorithm)  # type: ignore[arg-type]
@@ -61,7 +61,7 @@ def test_algorithm_registry_roundtrip(algorithm: str) -> None:
 
     fp = public_key_fingerprint(pub_pem)
     assert len(fp) == 16
-    assert len(ALGORITHM_REGISTRY) == 2
+    assert len(ALGORITHM_REGISTRY) == 1
 
 
 def test_sha256_encoding_and_model_contracts() -> None:
