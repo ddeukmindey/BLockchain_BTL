@@ -4,11 +4,11 @@
 
 - **Back-end:** Python (FastAPI, `cryptography`, `pytest`)
 - **Front-end:** TypeScript (React + Vite)
-- **Phân công 4 module:**
-  - **Module 1 (Thân Đức Minh – 2351060467):** Quản lý khóa & Tạo chữ ký số Backend (`/api/sign/*`, `key_manager.py`, `signer.py`, `crypto_utils.py`)
-  - **Module 2 (Phạm Ngọc Minh Nam – 2351060471):** Giao diện Tạo khóa & Ký biên nhận COD (`KeyGenPage`, `SignPage`, `CryptoFlowDiagram`, `PayloadInput`)
-  - **Module 3 (Lô Trà My – 2451060469):** Xác minh chữ ký & Giả lập Shipper gian lận Backend (`/api/verify/*`, `verifier.py`, `tamper_simulator.py`, `models.py`)
-  - **Module 4 (Hồ Đức Mạnh – 2351060464):** Giao diện Đối soát, Kiểm thử & Tích hợp (`VerifyPage`, `AttackSimPage`, `pytest`, `demo_cli.py`)
+- **Phân công 4 module (theo luồng nghiệp vụ):**
+  - **Module 1 (Thân Đức Minh – 2351060467):** Quản lý danh tính & Sinh cặp khóa ECDSA `secp256k1` (`crypto_utils.py`, `key_manager.py`, `/api/sign/generate-keys`, `KeyGenPage`)
+  - **Module 2 (Phạm Ngọc Minh Nam – 2351060471):** Chuẩn hóa biên nhận COD (Nonce) & Ký số (`signer.py`, `/api/sign/message|file`, `SignPage`, `CryptoFlowDiagram`)
+  - **Module 3 (Lô Trà My – 2451060469):** Xác minh 2 tầng & Đối soát bằng chứng (`verifier.py`, `/api/verify/message|file`, `VerifyPage`, `models.py`)
+  - **Module 4 (Hồ Đức Mạnh – 2351060464):** Giả lập 3 kịch bản Shipper lừa đảo & Kiểm thử hệ thống (`tamper_simulator.py`, `/api/verify/simulate-attack`, `AttackSimPage`, `pytest`, `demo_cli.py`)
 
 ## Chạy nhanh bằng Script Tự động hóa (Windows PowerShell)
 
