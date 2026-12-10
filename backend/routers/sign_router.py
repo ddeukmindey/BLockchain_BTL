@@ -1,4 +1,4 @@
-"""Module 1 API routes: key generation and digital signing (/api/sign/*)."""
+"""Các route API của Module 1: sinh cặp khóa và ký số dữ liệu (/api/sign/*)."""
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
@@ -17,7 +17,7 @@ router = APIRouter(prefix="/api/sign", tags=["Module 1 - Signing"])
 
 @router.post("/generate-keys", response_model=KeyPairInfo)
 def api_generate_keys(payload: KeyGenRequest) -> KeyPairInfo:
-    """Generate a new ECDSA or RSA keypair."""
+    """API sinh cặp khóa mới (ECDSA secp256k1)."""
     try:
         return generate_keypair(payload.algorithm)
     except NotImplementedError as exc:
@@ -28,7 +28,7 @@ def api_generate_keys(payload: KeyGenRequest) -> KeyPairInfo:
 
 @router.post("/message", response_model=SignaturePackage)
 def api_sign_message(payload: SignMessageRequest) -> SignaturePackage:
-    """Sign a UTF-8 text message using the provided private key."""
+    """API ký số cho nội dung văn bản UTF-8 bằng Private Key được gửi lên."""
     try:
         return sign_bytes(
             data=payload.message.encode("utf-8"),
@@ -47,7 +47,7 @@ async def api_sign_file(
     private_key_pem: str = Form(...),
     algorithm: AlgorithmType = Form("ecdsa"),
 ) -> SignaturePackage:
-    """Sign an uploaded binary/text file using the provided private key."""
+    """API ký số cho tệp tin tải lên bằng cách đọc bytes và dùng chung hàm sign_bytes."""
     data = await file.read()
     if not data:
         raise HTTPException(status_code=400, detail="Uploaded file cannot be empty.")

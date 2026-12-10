@@ -1,0 +1,6 @@
+MA DON HANG: DH-2026-001
+SAN PHAM: Giay the thao XYZ (Size 42)
+TIEN THU HO (COD): 350.000 VND
+NGUOI NHAN: Nguyen Van A
+NONCE: 9f4a2c81
+GHI CHU: Chi ky xac nhan khi da kiem tra va nhan hang tan tay.

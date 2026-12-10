@@ -1,6 +1,6 @@
 /** Shared TypeScript interfaces matching backend/core/models.py. */
 
-export type AlgorithmType = "ecdsa" | "rsa";
+export type AlgorithmType = "ecdsa";
 
 export type FailureStage =
   | "none"

@@ -1,4 +1,4 @@
-"""Shared cryptographic primitives, algorithm registry, and encoding helpers."""
+"""Các hàm mật mã nền tảng dùng chung, bảng cấu hình thuật toán và hàm mã hóa/giải mã."""
 
 import base64
 import hashlib
@@ -7,14 +7,14 @@ from datetime import datetime, timezone
 from typing import Any, Callable
 
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa
+from cryptography.hazmat.primitives.asymmetric import ec
 
 from core.models import AlgorithmType
 
 
 @dataclass(frozen=True)
 class AlgorithmSpec:
-    """Unified specification for asymmetric signature algorithms."""
+    """Đặc tả chuẩn hóa cho thuật toán chữ ký số bất đối xứng ECDSA."""
 
     name: AlgorithmType
     key_bits: int
@@ -25,14 +25,7 @@ class AlgorithmSpec:
     verify_fn: Callable[[Any, bytes, bytes], None]
 
 
-def _rsa_pss_padding() -> padding.PSS:
-    """Return standard RSA-PSS padding with SHA-256."""
-    return padding.PSS(
-        mgf=padding.MGF1(hashes.SHA256()),
-        salt_length=padding.PSS.MAX_LENGTH,
-    )
-
-
+# Bảng cấu hình thuật toán dùng chung cho luồng tạo khóa, ký và xác minh (ECDSA secp256k1)
 ALGORITHM_REGISTRY: dict[AlgorithmType, AlgorithmSpec] = {
     "ecdsa": AlgorithmSpec(
         name="ecdsa",
@@ -43,39 +36,30 @@ ALGORITHM_REGISTRY: dict[AlgorithmType, AlgorithmSpec] = {
         sign_fn=lambda priv, data: priv.sign(data, ec.ECDSA(hashes.SHA256())),
         verify_fn=lambda pub, sig, data: pub.verify(sig, data, ec.ECDSA(hashes.SHA256())),
     ),
-    "rsa": AlgorithmSpec(
-        name="rsa",
-        key_bits=2048,
-        key_type=rsa.RSAPrivateKey,
-        pub_type=rsa.RSAPublicKey,
-        generate_key=lambda: rsa.generate_private_key(public_exponent=65537, key_size=2048),
-        sign_fn=lambda priv, data: priv.sign(data, _rsa_pss_padding(), hashes.SHA256()),
-        verify_fn=lambda pub, sig, data: pub.verify(sig, data, _rsa_pss_padding(), hashes.SHA256()),
-    ),
 }
 
 
 def get_algorithm_spec(algorithm: AlgorithmType) -> AlgorithmSpec:
-    """Look up an AlgorithmSpec by identifier or raise ValueError."""
+    """Tra cứu cấu hình thuật toán ('ecdsa'), báo ValueError nếu không hợp lệ."""
     if algorithm not in ALGORITHM_REGISTRY:
         raise ValueError(f"Unsupported algorithm: {algorithm}")
     return ALGORITHM_REGISTRY[algorithm]
 
 
 def sha256_hex(data: bytes) -> str:
-    """Compute SHA-256 hex digest of raw bytes."""
+    """Tính mã băm SHA-256 của dữ liệu bytes và trả về chuỗi hex 64 ký tự."""
     if not isinstance(data, bytes):
         raise TypeError("Input data must be bytes.")
     return hashlib.sha256(data).hexdigest()
 
 
 def public_key_fingerprint(public_key_pem: str) -> str:
-    """Compute a short deterministic fingerprint from a PEM public key."""
+    """Tạo mã định danh ngắn (16 ký tự đầu của SHA-256) từ Public Key dạng PEM."""
     return sha256_hex(public_key_pem.strip().encode("utf-8"))[:16]
 
 
 def serialize_private_key_pem(private_key: Any) -> str:
-    """Serialize a private key object to unencrypted PKCS8 PEM text."""
+    """Xuất đối tượng Private Key sang chuỗi PEM chuẩn PKCS#8 (không mã hóa mật khẩu)."""
     return private_key.private_bytes(
         encoding=serialization.Encoding.PEM,
         format=serialization.PrivateFormat.PKCS8,
@@ -84,7 +68,7 @@ def serialize_private_key_pem(private_key: Any) -> str:
 
 
 def serialize_public_key_pem(public_key: Any) -> str:
-    """Serialize a public key object to SubjectPublicKeyInfo PEM text."""
+    """Xuất đối tượng Public Key sang chuỗi PEM chuẩn SubjectPublicKeyInfo (SPKI)."""
     return public_key.public_bytes(
         encoding=serialization.Encoding.PEM,
         format=serialization.PublicFormat.SubjectPublicKeyInfo,
@@ -92,7 +76,7 @@ def serialize_public_key_pem(public_key: Any) -> str:
 
 
 def load_private_key(pem: str, algorithm: AlgorithmType) -> Any:
-    """Load and type-check a PEM private key for the requested algorithm."""
+    """Đọc chuỗi PEM thành Private Key và kiểm tra đúng loại khóa của thuật toán yêu cầu."""
     spec = get_algorithm_spec(algorithm)
     key = serialization.load_pem_private_key(pem.encode("utf-8"), password=None)
     if not isinstance(key, spec.key_type):
@@ -101,7 +85,7 @@ def load_private_key(pem: str, algorithm: AlgorithmType) -> Any:
 
 
 def load_public_key(pem: str, algorithm: AlgorithmType) -> Any:
-    """Load and type-check a PEM public key for the requested algorithm."""
+    """Đọc chuỗi PEM thành Public Key và kiểm tra đúng loại khóa của thuật toán yêu cầu."""
     spec = get_algorithm_spec(algorithm)
     key = serialization.load_pem_public_key(pem.encode("utf-8"))
     if not isinstance(key, spec.pub_type):
@@ -110,15 +94,15 @@ def load_public_key(pem: str, algorithm: AlgorithmType) -> Any:
 
 
 def b64_encode(data: bytes) -> str:
-    """Encode raw bytes as a UTF-8 Base64 string."""
+    """Mã hóa dữ liệu bytes sang chuỗi Base64 (ASCII)."""
     return base64.b64encode(data).decode("ascii")
 
 
 def decode_hex(hex_str: str) -> bytes:
-    """Decode a hex string into raw bytes, raising ValueError if invalid."""
+    """Giải mã chuỗi hex thành dữ liệu bytes; báo ValueError nếu sai định dạng hex."""
     return bytes.fromhex(hex_str.strip())
 
 
 def utc_now_iso() -> str:
-    """Return current UTC timestamp in ISO-8601 format."""
+    """Lấy thời gian UTC hiện tại theo chuẩn ISO-8601 để gắn vào gói chữ ký."""
     return datetime.now(timezone.utc).isoformat()

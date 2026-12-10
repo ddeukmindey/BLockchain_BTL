@@ -6,6 +6,10 @@ $FrontendDir = Join-Path $RootDir "frontend"
 $VenvDir = Join-Path $BackendDir ".venv"
 $VenvPython = Join-Path $VenvDir "Scripts\python.exe"
 $VenvPip = Join-Path $VenvDir "Scripts\pip.exe"
+$NodeDir = Join-Path ${env:ProgramFiles} "nodejs"
+if (Test-Path $NodeDir) {
+    $env:Path = "$NodeDir;$env:Path"
+}
 
 Write-Host "=== [1/4] Checking Python & Node.js ===" -ForegroundColor Cyan
 python --version
@@ -23,7 +27,11 @@ Write-Host "=== [3/4] Installing Backend dependencies ===" -ForegroundColor Cyan
 Write-Host "=== [4/4] Installing Frontend dependencies ===" -ForegroundColor Cyan
 Push-Location $FrontendDir
 try {
-    npm install
+    $NpmCmd = Join-Path ${env:ProgramFiles} "nodejs\npm.cmd"
+    if (-not (Test-Path $NpmCmd)) {
+        $NpmCmd = (Get-Command "npm.cmd" -ErrorAction Stop).Source
+    }
+    & $NpmCmd install
 } finally {
     Pop-Location
 }

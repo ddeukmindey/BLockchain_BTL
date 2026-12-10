@@ -9,10 +9,10 @@ import "./App.css";
 type ScreenKey = "keygen" | "sign" | "verify" | "attack";
 
 const SCREENS: { key: ScreenKey; label: string; moduleTag: string }[] = [
-  { key: "keygen", label: "1. Tạo cặp khóa", moduleTag: "Module 1" },
-  { key: "sign", label: "2. Ký số dữ liệu", moduleTag: "Module 1" },
-  { key: "verify", label: "3. Xác minh chữ ký", moduleTag: "Module 2" },
-  { key: "attack", label: "4. Giả lập tấn công", moduleTag: "Module 2" },
+  { key: "keygen", label: "1. Tạo danh tính khóa", moduleTag: "Module 1 – Khách hàng" },
+  { key: "sign", label: "2. Ký nhận đơn hàng", moduleTag: "Module 2 – Khách hàng" },
+  { key: "verify", label: "3. Đối soát biên nhận", moduleTag: "Module 3 – Hệ thống" },
+  { key: "attack", label: "4. Mô phỏng Shipper giả", moduleTag: "Module 4 – Hệ thống" },
 ];
 
 export function App() {
@@ -29,8 +29,10 @@ export function App() {
     <div className="container">
       <header className="topbar">
         <div>
-          <h1>CSE465 Đề K – Tạo &amp; Xác minh Chữ ký số</h1>
-          <p className="muted">Back-end: Python (FastAPI) | Front-end: TypeScript (React)</p>
+          <h1>Xác thực Biên nhận Giao hàng bằng Chữ ký số</h1>
+          <p className="muted">
+            CSE465 Đề K – Mô hình 1 Mã đơn hàng · 1 Chữ ký duy nhất (Python FastAPI + React TS)
+          </p>
         </div>
         <span className="status-pill">{backendStatus}</span>
       </header>
