@@ -10,9 +10,9 @@ type ScreenKey = "keygen" | "sign" | "verify" | "attack";
 
 const SCREENS: { key: ScreenKey; label: string; moduleTag: string }[] = [
   { key: "keygen", label: "1. Tạo danh tính khóa", moduleTag: "Module 1 – Khách hàng" },
-  { key: "sign", label: "2. Ký nhận đơn hàng", moduleTag: "Module 1 – Khách hàng" },
-  { key: "verify", label: "3. Đối soát biên nhận", moduleTag: "Module 2 – Hệ thống" },
-  { key: "attack", label: "4. Mô phỏng Shipper giả", moduleTag: "Module 2 – Hệ thống" },
+  { key: "sign", label: "2. Ký nhận đơn hàng", moduleTag: "Module 2 – Khách hàng" },
+  { key: "verify", label: "3. Đối soát biên nhận", moduleTag: "Module 3 – Hệ thống" },
+  { key: "attack", label: "4. Mô phỏng Shipper giả", moduleTag: "Module 4 – Hệ thống" },
 ];
 
 export function App() {
