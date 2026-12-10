@@ -1,6 +1,6 @@
 # Công cụ Tạo & Xác minh Chữ ký số (CSE465 – Đề K)
 
-Ứng dụng Client–Server minh họa quy trình tạo khóa, ký số và xác minh chữ ký theo 2 thuật toán **ECDSA (`secp256k1`)** và **RSA-2048 (`PSS + SHA-256`)**, kèm bộ giả lập 3 kịch bản tấn công.
+Ứng dụng Client–Server minh họa quy trình tạo khóa, ký số và xác minh chữ ký theo thuật toán **ECDSA (`secp256k1`)** kèm bộ giả lập 3 kịch bản tấn công.
 
 - **Back-end:** Python (FastAPI, `cryptography`, `pytest`)
 - **Front-end:** TypeScript (React + Vite)
