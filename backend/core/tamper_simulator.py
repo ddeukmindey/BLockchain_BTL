@@ -1,4 +1,4 @@
-"""Attack simulation helpers for digital signatures (Module 2 - Người 2)."""
+"""Attack simulation helpers for digital signatures (Module 4)."""
 
 from core.crypto_utils import (
     get_algorithm_spec,

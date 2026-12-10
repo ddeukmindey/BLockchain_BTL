@@ -1,4 +1,4 @@
-"""Bộ hàm sinh cặp khóa bất đối xứng và mã định danh khóa (Module 1 - Người 1)."""
+"""Bộ hàm sinh cặp khóa bất đối xứng và mã định danh khóa (Module 1)."""
 
 from core.crypto_utils import (
     get_algorithm_spec,

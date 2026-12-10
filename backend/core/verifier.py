@@ -1,4 +1,4 @@
-"""Digital signature verification and failure-stage classification (Module 2 - Người 2)."""
+"""Digital signature verification and failure-stage classification (Module 3)."""
 
 from cryptography.exceptions import InvalidSignature
 

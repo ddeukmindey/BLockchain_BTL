@@ -1,4 +1,4 @@
-"""Module 1 (Người 1) unit & API tests for key generation and digital signing."""
+"""Module 1 & 2 unit & API tests for key generation and digital signing."""
 
 from pathlib import Path
 

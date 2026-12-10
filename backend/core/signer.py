@@ -1,4 +1,4 @@
-"""Bộ hàm tạo chữ ký số cho dữ liệu bytes/tệp tin (Module 1 - Người 1)."""
+"""Bộ hàm tạo chữ ký số cho dữ liệu bytes/tệp tin (Module 2)."""
 
 from core.crypto_utils import (
     b64_encode,

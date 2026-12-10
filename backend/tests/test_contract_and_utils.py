@@ -25,7 +25,7 @@ from main import app
 
 
 def test_health_endpoint_and_contract_routes() -> None:
-    """Verify FastAPI app mounts health, Module 1, and Module 2 contract routes."""
+    """Verify FastAPI app mounts health, signing, and verification contract routes."""
     client = TestClient(app)
     resp = client.get("/api/health")
     assert resp.status_code == 200

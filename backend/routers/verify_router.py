@@ -1,4 +1,4 @@
-"""Module 2 API routes: signature verification and attack simulation (/api/verify/*)."""
+"""API routes for signature verification (Module 3) and attack simulation (Module 4) (/api/verify/*)."""
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
@@ -12,7 +12,7 @@ from core.models import (
 from core.tamper_simulator import simulate_attack
 from core.verifier import verify_bytes
 
-router = APIRouter(prefix="/api/verify", tags=["Module 2 - Verification"])
+router = APIRouter(prefix="/api/verify", tags=["Module 3 & 4 - Verification & Attack Sim"])
 
 
 @router.post("/message", response_model=VerifyResult)

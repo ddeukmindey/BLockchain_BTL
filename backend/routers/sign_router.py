@@ -1,4 +1,4 @@
-"""Các route API của Module 1: sinh cặp khóa và ký số dữ liệu (/api/sign/*)."""
+"""Các route API cho sinh cặp khóa (Module 1) và ký số dữ liệu (Module 2) (/api/sign/*)."""
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
@@ -12,7 +12,7 @@ from core.models import (
 )
 from core.signer import sign_bytes
 
-router = APIRouter(prefix="/api/sign", tags=["Module 1 - Signing"])
+router = APIRouter(prefix="/api/sign", tags=["Module 1 & 2 - Keygen & Signing"])
 
 
 @router.post("/generate-keys", response_model=KeyPairInfo)
